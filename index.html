@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horror Run - Survive the Nightmare</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #000000, #1a0000, #330000);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Landing Page */
+        .landing-page {
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="%23000" width="100" height="100"/><circle cx="20" cy="20" r="1" fill="%23330000" opacity="0.3"/><circle cx="80" cy="60" r="1.5" fill="%23550000" opacity="0.2"/><circle cx="50" cy="80" r="0.8" fill="%23440000" opacity="0.4"/></svg>') repeat;
+        }
+
+        .game-title {
+            font-size: 4rem;
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000; }
+            50% { text-shadow: 0 0 30px #ff0000, 0 0 60px #ff0000, 0 0 80px #ff0000; }
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #660000, #aa0000);
+            border: none;
+            padding: 15px 30px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 10px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #aa0000, #ff0000);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.5);
+        }
+
+        /* Auth Pages */
+        .auth-form {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 400px;
+            margin: 100px auto;
+            border: 2px solid #660000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ff6666;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: #1a0000;
+            border: 1px solid #660000;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff0000;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        /* Game Canvas */
+        .game-container {
+            text-align: center;
+            background: #000;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        #gameCanvas {
+            border: 2px solid #660000;
+            background: linear-gradient(180deg, #1a0000, #000000);
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.5);
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #ff0000;
+            font-size: 1.2rem;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .instructions {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 50px auto;
+            max-width: 800px;
+            border: 2px solid #660000;
+        }
+
+        .warning {
+            background: linear-gradient(45deg, #660000, #330000);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #ff0000;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #660000;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2.5rem;
+            }
+            
+            #gameCanvas {
+                width: 100%;
+                height: 70vh;
+            }
+        }
+
+        /* Ghost effects */
+        .ghost-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0;
+            background: radial-gradient(circle, transparent, rgba(255, 0, 0, 0.3));
+            transition: opacity 0.3s;
+        }
+
+        .ghost-overlay.active {
+            opacity: 1;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 0.5s;
+        }
+
+        .loading-text {
+            font-size: 2rem;
+            color: #ff0000;
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-text">Loading Nightmare...</div>
+    </div>
+
+    <!-- Ghost Overlay for Jump Scares -->
+    <div id="ghostOverlay" class="ghost-overlay"></div>
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="page active">
+        <div class="landing-page">
+            <div class="container">
+                <h1 class="game-title">HORROR RUN</h1>
+                <p style="font-size: 1.5rem; margin-bottom: 30px; color: #ff6666;">Survive the Endless Nightmare</p>
+                <div class="warning">
+                    <h3>⚠️ WARNING ⚠️</h3>
+                    <p>This game contains intense horror elements, jump scares, and disturbing content. Play at your own risk!</p>
+                </div>
+                <button class="btn" onclick="showLogin()">Login</button>
+                <button class="btn" onclick="showSignup()">Sign Up</button>
+                <button class="btn" onclick="showInstructions()">Instructions</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <button class="back-btn" onclick="showLanding()">← Back</button>
+        <div class="auth-form">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #ff0000;">Enter the Nightmare</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Page -->
+    <div id="signupPage" class="page">
+        <button class="back-btn" onclick="showLanding()">← Back</button>
+        <div class="auth-form">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #ff0000;">Join the Horror</h2>
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="signupUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="signupEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="signupPassword" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Instructions Page -->
+    <div id="instructionsPage" class="page">
+        <button class="back-btn" onclick="showLanding()">← Back</button>
+        <div class="instructions">
+            <h2 style="color: #ff0000; text-align: center; margin-bottom: 30px;">Game Instructions</h2>
+            
+            <div class="warning">
+                <h3>🔥 SURVIVAL GUIDE 🔥</h3>
+                <p><strong>Objective:</strong> Run as far as you can while avoiding the Giant Executioner and his supernatural minions!</p>
+            </div>
+
+            <h3 style="color: #ff6666; margin: 20px 0 10px;">Controls:</h3>
+            <p>• <strong>SPACE</strong> or <strong>UP ARROW</strong> - Jump over obstacles</p>
+            <p>• <strong>DOWN ARROW</strong> - Slide under barriers</p>
+            <p>• <strong>LEFT/RIGHT ARROWS</strong> - Move between lanes</p>
+
+            <h3 style="color: #ff6666; margin: 20px 0 10px;">Enemies & Obstacles:</h3>
+            <p>• <strong>The Executioner:</strong> A massive, hairy giant with a bloodied axe chasing you</p>
+            <p>• <strong>Vengeful Spirits:</strong> Ghosts that appear suddenly to terrorize you</p>
+            <p>• <strong>Bone Barriers:</strong> Jump or slide to avoid</p>
+            <p>• <strong>Blood Pools:</strong> Slow you down if stepped in</p>
+
+            <h3 style="color: #ff6666; margin: 20px 0 10px;">Power-ups:</h3>
+            <p>• <strong>Speed Boost:</strong> Temporarily outrun the Executioner</p>
+            <p>• <strong>Protection Amulet:</strong> Brief immunity to ghost attacks</p>
+            <p>• <strong>Double Jump:</strong> Enhanced jumping ability</p>
+
+            <div class="warning">
+                <h3>⚠️ WARNING ⚠️</h3>
+                <p>This game features intense jump scares, disturbing imagery, and bone-chilling sound effects. The horror elements are designed to be genuinely frightening. Proceed only if you can handle extreme horror content!</p>
+            </div>
+
+            <button class="btn" onclick="showLogin()" style="margin-top: 30px;">Ready to Face Your Fears?</button>
+        </div>
+    </div>
+
+    <!-- Game Page -->
+    <div id="gamePage" class="page">
+        <div class="game-container">
+            <div class="game-ui">
+                <div>Score: <span id="score">0</span></div>
+                <div>Distance: <span id="distance">0</span>m</div>
+                <div>Lives: <span id="lives">3</span></div>
+                <button class="btn" onclick="showLanding()" style="position: absolute; top: 10px; right: 20px; padding: 5px 15px; font-size: 0.9rem;">Exit Game</button>
+            </div>
+            <canvas id="gameCanvas" width="1000" height="600"></canvas>
+            <div style="margin-top: 20px;">
+                <p style="color: #ff6666;">Use ARROW KEYS to move, SPACE to jump, DOWN arrow to slide</p>
+                <button class="btn" id="startBtn" onclick="startGame()">Start Nightmare</button>
+                <button class="btn" onclick="pauseGame()" style="display: none;" id="pauseBtn">Pause</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Elements -->
+    <audio id="backgroundMusic" loop>
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBUOy4fDDeSIFJILM8dyNOQgYY7zt5qNQDwtCpuHvsV8fGE+Z2+/BdSEAFACyAAA=" type="audio/wav">
+    </audio>
+
+    <audio id="jumpSound">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBUOy4fDDeSIFJILM8dyNOQgYY7zt5qNQDwtCpuHvsV8fGE+Z2+/BdSEAFACyAAA=" type="audio/wav">
+    </audio>
+
+    <audio id="screamSound">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBUOy4fDDeSIFJILM8dyNOQgYY7zt5qNQDwtCpuHvsV8fGE+Z2+/BdSEAFACyAAA=" type="audio/wav">
+    </audio>
+
+    <script>
+        // Database simulation using localStorage (for demo purposes)
+        class GameDatabase {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('horror_game_users')) || {};
+                this.currentUser = localStorage.getItem('horror_game_current_user') || null;
+            }
+
+            saveUsers() {
+                localStorage.setItem('horror_game_users', JSON.stringify(this.users));
+            }
+
+            register(username, email, password) {
+                if (this.users[username]) {
+                    throw new Error('Username already exists');
+                }
+                this.users[username] = {
+                    email,
+                    password, // In production, this should be hashed
+                    highScore: 0,
+                    totalDistance: 0,
+                    gamesPlayed: 0,
+                    createdAt: new Date().toISOString()
+                };
+                this.saveUsers();
+                return true;
+            }
+
+            login(username, password) {
+                if (!this.users[username] || this.users[username].password !== password) {
+                    throw new Error('Invalid credentials');
+                }
+                this.currentUser = username;
+                localStorage.setItem('horror_game_current_user', username);
+                return true;
+            }
+
+            getCurrentUser() {
+                return this.currentUser ? this.users[this.currentUser] : null;
+            }
+
+            updateScore(score, distance) {
+                if (this.currentUser) {
+                    const user = this.users[this.currentUser];
+                    user.highScore = Math.max(user.highScore, score);
+                    user.totalDistance += distance;
+                    user.gamesPlayed++;
+                    this.saveUsers();
+                }
+            }
+
+            logout() {
+                this.currentUser = null;
+                localStorage.removeItem('horror_game_current_user');
+            }
+        }
+
+        const db = new GameDatabase();
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function showLanding() { showPage('landingPage'); }
+        function showLogin() { showPage('loginPage'); }
+        function showSignup() { showPage('signupPage'); }
+        function showInstructions() { showPage('instructionsPage'); }
+        function showGame() { showPage('gamePage'); }
+
+        // Authentication
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                db.login(username, password);
+                alert('Welcome back to the nightmare, ' + username + '!');
+                showGame();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            try {
+                db.register(username, email, password);
+                alert('Account created! Welcome to Horror Run, ' + username + '!');
+                db.login(username, password);
+                showGame();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        });
+
+        // Game Logic
+        class HorrorRunner {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.isRunning = false;
+                this.isPaused = false;
+                
+                // Game state
+                this.score = 0;
+                this.distance = 0;
+                this.lives = 3;
+                this.speed = 5;
+                this.gameTime = 0;
+                
+                // Player
+                this.player = {
+                    x: 100,
+                    y: 450,
+                    width: 40,
+                    height: 60,
+                    velocityY: 0,
+                    isJumping: false,
+                    isSliding: false,
+                    lane: 1 // 0, 1, 2 for left, center, right
+                };
+
+                // Game objects
+                this.obstacles = [];
+                this.ghosts = [];
+                this.powerups = [];
+                this.executioner = { x: -200, y: 400, width: 80, height: 120 };
+                
+                // Timing
+                this.lastObstacle = 0;
+                this.lastGhost = 0;
+                this.lastJumpScare = 0;
+                this.lastPowerup = 0;
+                
+                this.setupControls();
+                this.setupAudio();
+            }
+
+            setupControls() {
+                document.addEventListener('keydown', (e) => {
+                    if (!this.isRunning) return;
+                    
+                    switch(e.code) {
+                        case 'Space':
+                        case 'ArrowUp':
+                            e.preventDefault();
+                            this.jump();
+                            break;
+                        case 'ArrowDown':
+                            e.preventDefault();
+                            this.slide();
+                            break;
+                        case 'ArrowLeft':
+                            e.preventDefault();
+                            this.moveLeft();
+                            break;
+                        case 'ArrowRight':
+                            e.preventDefault();
+                            this.moveRight();
+                            break;
+                    }
+                });
+
+                document.addEventListener('keyup', (e) => {
+                    if (e.code === 'ArrowDown') {
+                        this.player.isSliding = false;
+                        this.player.height = 60;
+                    }
+                });
+            }
+
+            setupAudio() {
+                this.backgroundMusic = document.getElementById('backgroundMusic');
+                this.jumpSound = document.getElementById('jumpSound');
+                this.screamSound = document.getElementById('screamSound');
+                
+                // Create horror ambience
+                this.createHorrorAmbience();
+            }
+
+            createHorrorAmbience() {
+                // Simulate creepy background sounds
+                setInterval(() => {
+                    if (this.isRunning && Math.random() < 0.1) {
+                        this.playScream();
+                    }
+                }, 3000);
+            }
+
+            playScream() {
+                // Trigger screen flash and ghost overlay
+                const overlay = document.getElementById('ghostOverlay');
+                overlay.classList.add('active');
+                
+                // Create random scream sound using Web Audio API
+                if (window.AudioContext || window.webkitAudioContext) {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.1);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.3);
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                }
+                
+                setTimeout(() => {
+                    overlay.classList.remove('active');
+                }, 300);
+            }
+
+            jump() {
+                if (!this.player.isJumping) {
+                    this.player.velocityY = -15;
+                    this.player.isJumping = true;
+                    this.jumpSound.play().catch(() => {});
+                }
+            }
+
+            slide() {
+                this.player.isSliding = true;
+                this.player.height = 30;
+                this.player.y = 480;
+            }
+
+            moveLeft() {
+                if (this.player.lane > 0) {
+                    this.player.lane--;
+                    this.player.x = 50 + this.player.lane * 100;
+                }
+            }
+
+            moveRight() {
+                if (this.player.lane < 2) {
+                    this.player.lane++;
+                    this.player.x = 50 + this.player.lane * 100;
+                }
+            }
+
+            spawnObstacle() {
+                if (this.gameTime - this.lastObstacle > 120) {
+                    const lane = Math.floor(Math.random() * 3);
+                    this.obstacles.push({
+                        x: this.canvas.width,
+                        y: 460,
+                        width: 40,
+                        height: 50,
+                        lane: lane,
+                        type: Math.random() > 0.5 ? 'barrier' : 'bloodpool'
+                    });
+                    this.lastObstacle = this.gameTime;
+                }
+            }
+
+            spawnGhost() {
+                if (this.gameTime - this.lastGhost > 200 + Math.random() * 300) {
+                    this.ghosts.push({
+                        x: this.canvas.width + Math.random() * 200,
+                        y: 200 + Math.random() * 200,
+                        width: 60,
+                        height: 80,
+                        opacity: 0.7,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 3 + Math.random() * 4
+                    });
+                    this.lastGhost = this.gameTime;
+                    
+                    // Random jump scare
+                    if (Math.random() < 0.3) {
+                        this.triggerJumpScare();
+                    }
+                }
+            }
+
+            spawnPowerup() {
+                if (this.gameTime - this.lastPowerup > 400 + Math.random() * 600) {
+                    const lane = Math.floor(Math.random() * 3);
+                    this.powerups.push({
+                        x: this.canvas.width,
+                        y: 420,
+                        width: 30,
+                        height: 30,
+                        lane: lane,
+                        type: ['speed', 'protection', 'doublejump'][Math.floor(Math.random() * 3)]
+                    });
+                    this.lastPowerup = this.gameTime;
+                }
+            }
+
+            triggerJumpScare() {
+                if (this.gameTime - this.lastJumpScare > 500) {
+                    this.playScream();
+                    
+                    // Screen shake effect
+                    this.canvas.style.transform = 'translate(5px, 5px)';
+                    setTimeout(() => {
+                        this.canvas.style.transform = 'translate(-5px, -5px)';
+                    }, 50);
+                    setTimeout(() => {
+                        this.canvas.style.transform = 'translate(0px, 0px)';
+                    }, 100);
+                    
+                    this.lastJumpScare = this.gameTime;
+                }
+            }
+
+            update() {
+                if (!this.isRunning || this.isPaused) return;
+
+                this.gameTime++;
+                this.distance += this.speed * 0.1;
+                this.score += Math.floor(this.speed * 0.5);
+
+                // Update player physics
+                if (this.player.isJumping) {
+                    this.player.y += this.player.velocityY;
+                    this.player.velocityY += 0.8; // gravity
+                    
+                    if (this.player.y >= 450) {
+                        this.player.y = 450;
+                        this.player.isJumping = false;
+                        this.player.velocityY = 0;
+                    }
+                }
+
+                // Update executioner (chases player)
+                this.executioner.x += (this.player.x - this.executioner.x) * 0.02 + this.speed * 0.3;
+
+                // Spawn game objects
+                this.spawnObstacle();
+                this.spawnGhost();
+                this.spawnPowerup();
+
+                // Update obstacles
+                this.obstacles.forEach((obstacle, index) => {
+                    obstacle.x -= this.speed;
+                    if (obstacle.x < -50) {
+                        this.obstacles.splice(index, 1);
+                    }
+                });
+
+                // Update ghosts
+                this.ghosts.forEach((ghost, index) => {
+                    ghost.x -= ghost.speed;
+                    ghost.y += Math.sin(ghost.phase + this.gameTime * 0.1) * 2;
+                    ghost.phase += 0.1;
+                    
+                    if (ghost.x < -100) {
+                        this.ghosts.splice(index, 1);
+                    }
+                });
+
+                // Update powerups
+                this.powerups.forEach((powerup, index) => {
+                    powerup.x -= this.speed;
+                    if (powerup.x < -50) {
+                        this.powerups.splice(index, 1);
+                    }
+                });
+
+                // Collision detection
+                this.checkCollisions();
+
+                // Increase speed over time
+                this.speed += 0.001;
+
+                // Update UI
+                document.getElementById('score').textContent = Math.floor(this.score);
+                document.getElementById('distance').textContent = Math.floor(this.distance);
+                document.getElementById('lives').textContent = this.lives;
+            }
+
+            checkCollisions() {
+                const playerRect = {
+                    x: this.player.x,
+                    y: this.player.y,
+                    width: this.player.width,
+                    height: this.player.height
+                };
+
+                // Check obstacle collisions
+                this.obstacles.forEach((obstacle, index) => {
+                    const obstacleRect = {
+                        x: 50 + obstacle.lane * 100,
+                        y: obstacle.y,
+                        width: obstacle.width,
+                        height: obstacle.height
+                    };
+
+                    if (this.player.lane === obstacle.lane && this.isColliding(playerRect, obstacleRect)) {
+                        this.obstacles.splice(index, 1);
+                        this.takeDamage();
+                    }
+                });
+
+                // Check ghost collisions
+                this.ghosts.forEach((ghost, index) => {
+                    const ghostRect = {
+                        x: ghost.x,
+                        y: ghost.y,
+                        width: ghost.width,
+                        height: ghost.height
+                    };
+
+                    if (this.isColliding(playerRect, ghostRect)) {
+                        this.ghosts.splice(index, 1);
+                        this.triggerJumpScare();
+                        this.takeDamage();
+                    }
+                });
+
+                // Check powerup collisions
+                this.powerups.forEach((powerup, index) => {
+                    const powerupRect = {
+                        x: 50 + powerup.lane * 100,
+                        y: powerup.y,
+                        width: powerup.width,
+                        height: powerup.height
+                    };
+
+                    if (this.player.lane === powerup.lane && this.isColliding(playerRect, powerupRect)) {
+                        this.powerups.splice(index, 1);
+                        this.collectPowerup(powerup.type);
+                    }
+                });
+            }
+
+            isColliding(rect1, rect2) {
+                return rect1.x < rect2.x + rect2.width &&
+                       rect1.x + rect1.width > rect2.x &&
+                       rect1.y < rect2.y + rect2.height &&
+                       rect1.y + rect1.height > rect2.y;
+            }
+
+            takeDamage() {
+                this.lives--;
+                if (this.lives <= 0) {
+                    this.gameOver();
+                }
+            }
+
+            collectPowerup(type) {
+                switch(type) {
+                    case 'speed':
+                        this.speed += 2;
+                        setTimeout(() => this.speed -= 2, 5000);
+                        break;
+                    case 'protection':
+                        // Implement protection logic
+                        break;
+                    case 'doublejump':
+                        // Implement double jump logic
+                        break;
+                }
+            }
+
+            gameOver() {
+                this.isRunning = false;
+                db.updateScore(this.score, this.distance);
+                
+                setTimeout(() => {
+                    alert(`Game Over!\nScore: ${Math.floor(this.score)}\nDistance: ${Math.floor(this.distance)}m`);
+                    this.reset();
+                }, 100);
+            }
+
+            reset() {
+                this.score = 0;
+                this.distance = 0;
+                this.lives = 3;
+                this.speed = 5;
+                this.gameTime = 0;
+                this.player.x = 100;
+                this.player.y = 450;
+                this.player.lane = 1;
+                this.player.velocityY = 0;
+                this.player.isJumping = false;
+                this.player.isSliding = false;
+                this.obstacles = [];
+                this.ghosts = [];
+                this.powerups = [];
+                this.executioner.x = -200;
+                
+                document.getElementById('startBtn').style.display = 'inline-block';
+                document.getElementById('pauseBtn').style.display = 'none';
+            }
+
+            draw() {
+                // Clear canvas with horror atmosphere
+                this.ctx.fillStyle = 'rgb(10, 0, 0)';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw spooky background
+                this.drawBackground();
+
+                // Draw lanes
+                this.ctx.strokeStyle = '#330000';
+                this.ctx.lineWidth = 2;
+                for (let i = 1; i < 3; i++) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(i * 100 + 100, 0);
+                    this.ctx.lineTo(i * 100 + 100, this.canvas.height);
+                    this.ctx.stroke();
+                }
+
+                // Draw ground
+                this.ctx.fillStyle = '#1a0000';
+                this.ctx.fillRect(0, 500, this.canvas.width, 100);
+
+                // Draw executioner (the giant chaser)
+                this.drawExecutioner();
+
+                // Draw player
+                this.drawPlayer();
+
+                // Draw obstacles
+                this.obstacles.forEach(obstacle => this.drawObstacle(obstacle));
+
+                // Draw ghosts
+                this.ghosts.forEach(ghost => this.drawGhost(ghost));
+
+                // Draw powerups
+                this.powerups.forEach(powerup => this.drawPowerup(powerup));
+
+                // Draw horror effects
+                this.drawHorrorEffects();
+            }
+
+            drawBackground() {
+                // Draw moving clouds/fog
+                this.ctx.fillStyle = 'rgba(50, 0, 0, 0.3)';
+                for (let i = 0; i < 5; i++) {
+                    const x = (this.gameTime * 0.5 + i * 200) % (this.canvas.width + 100) - 50;
+                    this.ctx.beginPath();
+                    this.ctx.ellipse(x, 100 + i * 50, 80, 30, 0, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+
+                // Draw trees/shadows
+                this.ctx.fillStyle = '#0a0000';
+                for (let i = 0; i < 10; i++) {
+                    const x = (this.gameTime * 2 + i * 150) % (this.canvas.width + 100) - 50;
+                    this.ctx.fillRect(x, 300, 20, 200);
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x + 10, 300);
+                    this.ctx.lineTo(x - 20, 250);
+                    this.ctx.lineTo(x + 40, 250);
+                    this.ctx.closePath();
+                    this.ctx.fill();
+                }
+            }
+
+            drawPlayer() {
+                const x = this.player.x;
+                const y = this.player.y;
+                
+                // Draw player as a running figure
+                this.ctx.fillStyle = '#4169E1';
+                this.ctx.fillRect(x, y, this.player.width, this.player.height);
+                
+                // Add simple animation
+                this.ctx.fillStyle = '#FFE4B5';
+                this.ctx.fillRect(x + 5, y, 30, 20); // head
+                
+                // Running animation
+                const legOffset = Math.sin(this.gameTime * 0.3) * 5;
+                this.ctx.fillStyle = '#8B4513';
+                this.ctx.fillRect(x + 5, y + 45, 10, 15 + legOffset); // left leg
+                this.ctx.fillRect(x + 25, y + 45, 10, 15 - legOffset); // right leg
+            }
+
+            drawExecutioner() {
+                const x = this.executioner.x;
+                const y = this.executioner.y;
+                
+                // Draw massive, scary executioner
+                this.ctx.fillStyle = '#2F1B14'; // Dark brown for body
+                this.ctx.fillRect(x, y, this.executioner.width, this.executioner.height);
+                
+                // Head (larger and scarier)
+                this.ctx.fillStyle = '#8B4513';
+                this.ctx.fillRect(x + 10, y - 40, 60, 50);
+                
+                // Hair (brown and wild)
+                this.ctx.fillStyle = '#654321';
+                for (let i = 0; i < 10; i++) {
+                    const hairX = x + 5 + i * 7;
+                    const hairY = y - 45 + Math.sin(this.gameTime * 0.1 + i) * 3;
+                    this.ctx.fillRect(hairX, hairY, 5, 20);
+                }
+                
+                // Eyes (glowing red)
+                this.ctx.fillStyle = '#FF0000';
+                this.ctx.fillRect(x + 20, y - 25, 8, 8);
+                this.ctx.fillRect(x + 45, y - 25, 8, 8);
+                
+                // Giant axe
+                this.ctx.fillStyle = '#8B4513'; // Handle
+                this.ctx.fillRect(x + 80, y - 60, 10, 100);
+                
+                this.ctx.fillStyle = '#C0C0C0'; // Blade
+                this.ctx.beginPath();
+                this.ctx.moveTo(x + 90, y - 60);
+                this.ctx.lineTo(x + 130, y - 40);
+                this.ctx.lineTo(x + 130, y - 20);
+                this.ctx.lineTo(x + 90, y);
+                this.ctx.closePath();
+                this.ctx.fill();
+                
+                // Blood on axe
+                this.ctx.fillStyle = '#8B0000';
+                this.ctx.fillRect(x + 95, y - 50, 30, 5);
+                this.ctx.fillRect(x + 100, y - 35, 25, 3);
+            }
+
+            drawObstacle(obstacle) {
+                const x = 50 + obstacle.lane * 100;
+                const y = obstacle.y;
+                
+                if (obstacle.type === 'barrier') {
+                    // Bone barrier
+                    this.ctx.fillStyle = '#F5F5DC';
+                    this.ctx.fillRect(x, y, obstacle.width, obstacle.height);
+                    
+                    // Add bone details
+                    this.ctx.fillStyle = '#DCDCDC';
+                    this.ctx.fillRect(x + 5, y + 10, 30, 10);
+                    this.ctx.fillRect(x + 5, y + 30, 30, 10);
+                } else {
+                    // Blood pool
+                    this.ctx.fillStyle = '#8B0000';
+                    this.ctx.beginPath();
+                    this.ctx.ellipse(x + 20, y + 40, 20, 10, 0, 0, Math.PI * 2);
+                    this.ctx.fill();
+                }
+            }
+
+            drawGhost(ghost) {
+                const x = ghost.x;
+                const y = ghost.y + Math.sin(ghost.phase) * 10;
+                
+                // Ghost body with transparency
+                this.ctx.globalAlpha = ghost.opacity * (0.7 + Math.sin(this.gameTime * 0.1) * 0.3);
+                this.ctx.fillStyle = '#E6E6FA';
+                
+                // Ghost shape
+                this.ctx.beginPath();
+                this.ctx.moveTo(x, y + 60);
+                this.ctx.lineTo(x + 15, y + 80);
+                this.ctx.lineTo(x + 30, y + 60);
+                this.ctx.lineTo(x + 45, y + 80);
+                this.ctx.lineTo(x + 60, y + 60);
+                this.ctx.lineTo(x + 60, y + 20);
+                this.ctx.arc(x + 30, y + 20, 30, 0, Math.PI, true);
+                this.ctx.closePath();
+                this.ctx.fill();
+                
+                // Scary face
+                this.ctx.fillStyle = '#000000';
+                this.ctx.fillRect(x + 15, y + 15, 8, 8); // left eye
+                this.ctx.fillRect(x + 37, y + 15, 8, 8); // right eye
+                
+                // Mouth
+                this.ctx.beginPath();
+                this.ctx.arc(x + 30, y + 35, 8, 0, Math.PI);
+                this.ctx.fill();
+                
+                this.ctx.globalAlpha = 1;
+            }
+
+            drawPowerup(powerup) {
+                const x = 50 + powerup.lane * 100;
+                const y = powerup.y + Math.sin(this.gameTime * 0.2) * 5;
+                
+                // Glowing effect
+                this.ctx.shadowColor = '#00FF00';
+                this.ctx.shadowBlur = 20;
+                
+                this.ctx.fillStyle = '#00FF00';
+                this.ctx.fillRect(x, y, powerup.width, powerup.height);
+                
+                this.ctx.shadowBlur = 0;
+            }
+
+            drawHorrorEffects() {
+                // Random screen flicker
+                if (Math.random() < 0.02) {
+                    this.ctx.fillStyle = 'rgba(255, 0, 0, 0.1)';
+                    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                }
+
+                // Vignette effect
+                const gradient = this.ctx.createRadialGradient(
+                    this.canvas.width / 2, this.canvas.height / 2, 0,
+                    this.canvas.width / 2, this.canvas.height / 2, this.canvas.width / 2
+                );
+                gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                gradient.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
+                
+                this.ctx.fillStyle = gradient;
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Blood splatter effects
+                if (Math.random() < 0.01) {
+                    this.ctx.fillStyle = 'rgba(139, 0, 0, 0.3)';
+                    for (let i = 0; i < 5; i++) {
+                        const x = Math.random() * this.canvas.width;
+                        const y = Math.random() * this.canvas.height;
+                        this.ctx.beginPath();
+                        this.ctx.arc(x, y, Math.random() * 10 + 2, 0, Math.PI * 2);
+                        this.ctx.fill();
+                    }
+                }
+            }
+
+            start() {
+                this.isRunning = true;
+                this.gameLoop();
+                
+                // Start background music
+                this.backgroundMusic.play().catch(() => {});
+                
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('pauseBtn').style.display = 'inline-block';
+            }
+
+            pause() {
+                this.isPaused = !this.isPaused;
+                document.getElementById('pauseBtn').textContent = this.isPaused ? 'Resume' : 'Pause';
+            }
+
+            gameLoop() {
+                if (this.isRunning) {
+                    this.update();
+                    this.draw();
+                    requestAnimationFrame(() => this.gameLoop());
+                }
+            }
+        }
+
+        let game;
+
+        function startGame() {
+            if (!db.getCurrentUser()) {
+                alert('Please login first!');
+                showLogin();
+                return;
+            }
+            
+            game = new HorrorRunner();
+            game.start();
+        }
+
+        function pauseGame() {
+            if (game) {
+                game.pause();
+            }
+        }
+
+        // Initialize the page
+        window.addEventListener('load', () => {
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').style.display = 'none';
+                }, 500);
+            }, 2000);
+
+            // Auto-login check
+            if (db.getCurrentUser()) {
+                const user = db.getCurrentUser();
+                console.log('Auto-logged in as:', db.currentUser);
+            }
+
+            // Resize canvas for mobile
+            function resizeCanvas() {
+                const canvas = document.getElementById('gameCanvas');
+                if (window.innerWidth < 768) {
+                    canvas.style.width = '100%';
+                    canvas.style.height = '70vh';
+                } else {
+                    canvas.style.width = '1000px';
+                    canvas.style.height = '600px';
+                }
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Add periodic jump scares even on menu
+            setInterval(() => {
+                if (Math.random() < 0.05 && document.getElementById('landingPage').classList.contains('active')) {
+                    const overlay = document.getElementById('ghostOverlay');
+                    overlay.classList.add('active');
+                    
+                    // Create eerie sound
+                    if (window.AudioContext || window.webkitAudioContext) {
+                        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.setValueAtTime(100, audioContext.currentTime);
+                        oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 2);
+                        
+                        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 2);
+                    }
+                    
+                    setTimeout(() => {
+                        overlay.classList.remove('active');
+                    }, 200);
+                }
+            }, 8000);
+
+            // Add creepy cursor trail effect
+            let mouseTrail = [];
+            document.addEventListener('mousemove', (e) => {
+                mouseTrail.push({x: e.clientX, y: e.clientY, time: Date.now()});
+                
+                // Limit trail length
+                mouseTrail = mouseTrail.filter(point => Date.now() - point.time < 500);
+                
+                // Create trail effect
+                const trail = document.createElement('div');
+                trail.style.position = 'fixed';
+                trail.style.left = e.clientX + 'px';
+                trail.style.top = e.clientY + 'px';
+                trail.style.width = '4px';
+                trail.style.height = '4px';
+                trail.style.background = '#ff0000';
+                trail.style.borderRadius = '50%';
+                trail.style.pointerEvents = 'none';
+                trail.style.zIndex = '999';
+                trail.style.opacity = '0.7';
+                trail.style.transition = 'opacity 0.5s';
+                
+                document.body.appendChild(trail);
+                
+                setTimeout(() => {
+                    trail.style.opacity = '0';
+                    setTimeout(() => {
+                        if (trail.parentNode) {
+                            trail.parentNode.removeChild(trail);
+                        }
+                    }, 500);
+                }, 50);
+            });
+
+            // Add random screen glitches
+            setInterval(() => {
+                if (Math.random() < 0.03) {
+                    document.body.style.filter = 'hue-rotate(180deg) contrast(2)';
+                    setTimeout(() => {
+                        document.body.style.filter = 'none';
+                    }, 100);
+                }
+            }, 5000);
+
+            // Whisper sounds
+            setInterval(() => {
+                if (Math.random() < 0.1) {
+                    if (window.AudioContext || window.webkitAudioContext) {
+                        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.setValueAtTime(80 + Math.random() * 40, audioContext.currentTime);
+                        oscillator.type = 'sawtooth';
+                        
+                        gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 3);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 3);
+                    }
+                }
+            }, 7000);
+        });
+
+        // Add some global horror atmosphere
+        document.addEventListener('click', () => {
+            // Random chance for horror sound on any click
+            if (Math.random() < 0.1) {
+                if (window.AudioContext || window.webkitAudioContext) {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.2);
+                    
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                }
+            }
+        });
+
+        // Make buttons more horror-themed
+        document.addEventListener('DOMContentLoaded', () => {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('mouseenter', () => {
+                    if (Math.random() < 0.2) {
+                        btn.style.animation = 'pulse 0.3s';
+                        setTimeout(() => {
+                            btn.style.animation = '';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Add keyboard shortcuts for quick access
+        document.addEventListener('keydown', (e) => {
+            if (e.altKey && e.key === 'h') {
+                showLanding();
+            }
+        });
+
+        // Performance optimization for mobile
+        function optimizeForMobile() {
+            const isMobile = window.innerWidth < 768;
+            if (isMobile) {
+                // Reduce particle effects on mobile
+                document.body.style.background = 'linear-gradient(135deg, #000000, #1a0000)';
+            }
+        }
+
+        optimizeForMobile();
+        window.addEventListener('resize', optimizeForMobile);
+
+        // Add touch controls for mobile
+        let touchStartY = 0;
+        let touchStartX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            if (!game || !game.isRunning) return;
+            
+            const touchEndY = e.changedTouches[0].clientY;
+            const touchEndX = e.changedTouches[0].clientX;
+            const deltaY = touchStartY - touchEndY;
+            const deltaX = touchStartX - touchEndX;
+            
+            if (Math.abs(deltaY) > Math.abs(deltaX)) {
+                if (deltaY > 30) {
+                    game.jump(); // Swipe up
+                } else if (deltaY < -30) {
+                    game.slide(); // Swipe down
+                }
+            } else {
+                if (deltaX > 30) {
+                    game.moveLeft(); // Swipe left
+                } else if (deltaX < -30) {
+                    game.moveRight(); // Swipe right
+                }
+            }
+        });
+
+        // Prevent context menu on mobile
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+
+        // Add fullscreen support
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Add some final atmospheric touches
+        setInterval(() => {
+            if (Math.random() < 0.05) {
+                document.body.style.background = 'linear-gradient(135deg, #000000, #330000, #1a0000)';
+                setTimeout(() => {
+                    document.body.style.background = 'linear-gradient(135deg, #000000, #1a0000, #330000)';
+                }, 200);
+            }
+        }, 10000);
+
+        // Save game progress periodically
+        setInterval(() => {
+            if (game && game.isRunning && db.getCurrentUser()) {
+                db.updateScore(game.score, game.distance);
+            }
+        }, 10000);
+
+        console.log('Horror Run Game Loaded - Enter if you dare...');
+    </script>
+</body>
+</html>
